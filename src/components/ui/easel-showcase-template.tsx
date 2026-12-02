@@ -588,7 +588,8 @@ export default function EaselShowcaseTemplate({
           const foot = ht.querySelector(".ea-hero-foot") as HTMLElement | null
           if (foot) {
             const f = fanPose(0, DECK, w, h)
-            foot.style.top = (fanPose(3, DECK, w, h).y + 141 * f.s + 26 - ht.offsetTop).toFixed(1) + "px"
+            const footY = Math.min(h - (foot.offsetHeight || 96) - 18, fanPose(3, DECK, w, h).y + 141 * f.s + 22)
+            foot.style.top = (footY - ht.offsetTop).toFixed(1) + "px"
             // the copy under the fan leaves before the deck collapses onto it
             foot.style.opacity = (1 - seg(p, 0.03, 0.12)).toFixed(3)
           }
@@ -596,6 +597,14 @@ export default function EaselShowcaseTemplate({
           ht.style.transform = "translate3d(0," + (-a * h * 0.42).toFixed(1) + "px,0)"
           ht.style.opacity = (1 - seg(p, 0.2, 0.34)).toFixed(3)
           ht.style.visibility = p > 0.36 ? "hidden" : "visible"
+          ht.style.pointerEvents = p > 0.34 ? "none" : "auto"
+        }
+        const sh = showText.current
+        if (sh) {
+          const showAmt = reduced ? (p > 0.38 ? 1 : 0) : seg(p, 0.36, 0.44)
+          sh.style.opacity = showAmt.toFixed(3)
+          sh.style.visibility = showAmt > 0.01 ? "visible" : "hidden"
+          sh.style.pointerEvents = showAmt > 0.5 ? "auto" : "none"
         }
         flag(pn1, "ea-tags1", t > 2.3 && p < 0.2)
         flag(pn1, "ea-tags2", p > 0.68)
@@ -643,6 +652,7 @@ export default function EaselShowcaseTemplate({
           wt.style.opacity = (1 - a).toFixed(3)
           wt.style.transform = "translate3d(0," + (-a * 60).toFixed(1) + "px,0)"
           wt.style.visibility = p > 0.42 ? "hidden" : "visible"
+          wt.style.pointerEvents = p > 0.4 ? "none" : "auto"
         }
         const fd = folder.current
         if (fd) {
@@ -654,6 +664,13 @@ export default function EaselShowcaseTemplate({
           fd.style.height = (f.head + 2 * f.cell + f.gap + (w < 768 ? 10 : 28 * u)).toFixed(1) + "px"
           fd.style.opacity = a.toFixed(3)
           fd.style.transform = "translate3d(0," + ((1 - a) * 40).toFixed(1) + "px,0)"
+        }
+        const vs = vision.current
+        if (vs) {
+          const visAmt = reduced ? (p > 0.64 ? 1 : 0) : seg(p, 0.6, 0.68)
+          vs.style.opacity = visAmt.toFixed(3)
+          vs.style.visibility = visAmt > 0.01 ? "visible" : "hidden"
+          vs.style.pointerEvents = visAmt > 0.5 ? "auto" : "none"
         }
         flag(vision.current, "ea-in", p > 0.66)
         flag(pn2, "ea-doodled", p > 0.7)
@@ -826,7 +843,15 @@ export default function EaselShowcaseTemplate({
                   : "#top"
               }
               onClick={(e) => {
-                if (i === 5) {
+                if (i === 1) {
+                  e.preventDefault()
+                  const st1 = s1.current
+                  const pn1 = pin1.current
+                  if (st1 && pn1) {
+                    const targetY = st1.offsetTop + Math.max(0, st1.offsetHeight - pn1.clientHeight) * 0.68
+                    window.scrollTo({ top: targetY, behavior: "smooth" })
+                  }
+                } else if (i === 5) {
                   e.preventDefault()
                   setShowContactModal(true)
                 }
@@ -858,7 +883,7 @@ export default function EaselShowcaseTemplate({
         <div ref={pin1} className="ea-pin" style={{ height }}>
           <div ref={heroText} className="ea-hero">
             <h1 className="ea-h1">
-              <Words parts={["Mitra Teknologi Terpercaya", "\n", ["untuk Ekosistem Digital Anda.", "ea-blue"]]} />
+              <Words parts={["Mitra Teknologi Terpercaya", "\n", ["untuk Ekosistem Digital Anda.", "ea-bluew"]]} />
             </h1>
             <div className="ea-hero-foot">
               <p className="ea-fade" style={{ ["--d" as string]: "1.9s" } as CSSProperties}>
@@ -868,7 +893,19 @@ export default function EaselShowcaseTemplate({
                 <a className="ea-btn" href={mail} target="_blank" rel="noopener noreferrer">
                   Mulai Konsultasi Gratis
                 </a>
-                <a className="ea-ghost" href="#proyek">
+                <a
+                  className="ea-ghost"
+                  href="#proyek"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    const st1 = s1.current
+                    const pn1 = pin1.current
+                    if (st1 && pn1) {
+                      const targetY = st1.offsetTop + Math.max(0, st1.offsetHeight - pn1.clientHeight) * 0.68
+                      window.scrollTo({ top: targetY, behavior: "smooth" })
+                    }
+                  }}
+                >
                   Jelajahi Portofolio
                 </a>
               </div>
@@ -1349,7 +1386,7 @@ export default function EaselShowcaseTemplate({
               <Svg d={ICON.mail} size={15} />
             </span>
             <h2 className="ea-h3">
-              <Words parts={["Model Kerjasama", "\n", ["& Solusi", "ea-blue"]]} />
+              <Words parts={["Model Kerjasama", "\n", ["& Solusi", "ea-bluew"]]} />
             </h2>
             <p className="ea-small ea-wrapp">
               <Words parts={["DigiSkoola siap mendampingi transformasi digital institusi Anda melalui skema fleksibel, transparan, dan berkesinambungan."]} at={1} />
@@ -1916,7 +1953,7 @@ const CSS =
   ".ea-tools{display:flex;gap:8px;margin-left:clamp(12px,3vw,48px)}" +
   ".ea-round{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 1px 0 var(--line);transition:transform .3s " + EASE + "}" +
   // shared type
-  ".ea-h1{font-size:clamp(38px,5.6vw,80px);line-height:1.05;letter-spacing:-.045em;font-weight:500;text-align:center}" +
+  ".ea-h1{font-size:clamp(32px,4.6vw,68px);line-height:1.06;letter-spacing:-.04em;font-weight:500;text-align:center}" +
   ".ea-h2{font-size:clamp(34px,4.6vw,66px);line-height:1.06;letter-spacing:-.04em;font-weight:500}" +
   ".ea-h2.ea-big{font-size:clamp(36px,4.85vw,70px)}" +
   ".ea-h2.ea-mid{font-size:clamp(28px,3vw,44px)}" +
@@ -1967,7 +2004,8 @@ const CSS =
   ".ea-hero-foot p{font-size:13px;color:var(--ink)!important;max-width:420px;color:var(--mute)}" +
   ".ea-t1{left:calc(50% - clamp(160px,25vw,360px));top:calc(clamp(120px,20.5vh,180px) + clamp(118px,16.5vh,152px));--r:-6deg}" +
   ".ea-t2{left:calc(50% + clamp(120px,24vw,350px));top:calc(clamp(120px,20.5vh,180px) + clamp(120px,17vh,160px));--r:8deg}" +
-  ".ea-show{position:absolute;left:clamp(20px,7.1vw,102px);top:clamp(96px,13vh,112px);max-width:min(620px,92vw);z-index:2}" +
+  ".ea-show{position:absolute;left:clamp(20px,7.1vw,102px);top:clamp(96px,13vh,112px);max-width:min(620px,92vw);z-index:2;opacity:0;visibility:hidden;pointer-events:none}" +
+  ".ea-show.ea-in{opacity:1;visibility:visible;pointer-events:auto}" +
   ".ea-show .ea-btns{margin-top:clamp(22px,8vh,80px)}" +
   ".ea-wrapp{max-width:280px;margin-top:22px}" +
   ".ea-t3{left:calc(47% - 100px);top:calc(53% - 40px);--r:-4deg}" +
@@ -2022,7 +2060,8 @@ const CSS =
   ".ea-folder-tab{position:absolute;left:0;top:0;right:0;height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 22px;font-size:clamp(14px,1.35vw,19px);font-weight:500;color:var(--ink)}" +
   ".ea-folder-tab b{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:var(--card);font-size:10px;font-weight:500}" +
   ".ea-folder-bar{position:absolute;left:0;right:0;top:58px;height:64px;background:#141414;color:#fff;border-radius:14px 14px 0 0;clip-path:polygon(0 0,62% 0,68% 42%,100% 42%,100% 100%,0 100%);padding:16px 22px;font-size:clamp(14px,1.35vw,19px);font-weight:500}" +
-  ".ea-vision{position:absolute;left:clamp(20px,7.1vw,102px);top:clamp(140px,19vh,170px);max-width:min(560px,88vw);z-index:2}" +
+  ".ea-vision{position:absolute;left:clamp(20px,7.1vw,102px);top:clamp(140px,19vh,170px);max-width:min(560px,88vw);z-index:2;opacity:0;visibility:hidden;pointer-events:none}" +
+  ".ea-vision.ea-in{opacity:1;visibility:visible;pointer-events:auto}" +
   ".ea-eye{display:inline-grid;place-items:center;margin-bottom:12px}" +
   ".ea-wrapv{margin-top:12px;max-width:340px}" +
   ".ea-textlink{display:inline-block;margin-top:22px}" +
